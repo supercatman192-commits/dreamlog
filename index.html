@@ -35,6 +35,7 @@
     .empty{text-align:center;padding:30px 20px;color:var(--muted);line-height:1.5}.empty .symbol{font-size:34px;margin-bottom:10px}
     .detail{white-space:pre-wrap;line-height:1.7;color:#d8d0e5;font-size:14px}.detail-title{font-size:25px;margin:8px 0 18px}.detail-block{background:#17152a;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}.detail-block h3{font-size:11px;letter-spacing:1.4px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
     .search{margin-bottom:12px}.hint{font-size:11px;color:#887e9f;text-align:center;margin-top:17px;line-height:1.5}
+    .auth-wrap{max-width:440px;margin:9vh auto 0}.auth-card{background:linear-gradient(145deg,#19172d,#111120);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005}.auth-logo{text-align:center;margin-bottom:22px}.auth-logo .sigil{font-size:38px;color:var(--violet)}.auth-logo h1{font-size:27px;letter-spacing:4px;margin:5px}.auth-logo p{font-size:10px;letter-spacing:2px;color:var(--muted)}.auth-message{font-size:12px;line-height:1.5;color:var(--muted);min-height:18px;margin:10px 0}.auth-switch{border:0;background:transparent;color:var(--violet);padding:12px;width:100%}.auth-wrap .field{margin-bottom:13px}.auth-wrap .primary{max-width:none}
     .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#eee3ff;color:#24172f;padding:11px 16px;border-radius:99px;font-size:12px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}
     .top-actions{display:flex;gap:8px}.icon-btn{border:1px solid var(--line);background:#17152a;color:var(--text);border-radius:11px;padding:9px 11px}
     @media(min-width:600px){.app{padding-left:28px;padding-right:28px}.primary{max-width:300px}.dream-card{padding:19px}}
@@ -44,6 +45,23 @@
 <div class="app">
   <header><div class="brand">DREAM<span>LOG</span></div><div class="moon">☾</div></header>
   <main>
+    <section id="auth" class="view active">
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <div class="auth-logo"><div class="sigil">☾</div><h1>DREAMLOG</h1><p>ТВОИ СНЫ. ТВОЯ ИСТОРИЯ.</p></div>
+          <div class="eyebrow" id="authEyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+          <h2 id="authTitle" style="font-size:23px;margin:8px 0 18px">Войди в свой дневник</h2>
+          <form id="authForm">
+            <div class="field"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+            <div class="field"><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Минимум 8 символов" required></div>
+            <button class="primary" id="authSubmit" type="submit">Войти</button>
+          </form>
+          <p class="auth-message" id="authMessage">Твои записи будут доступны после входа с любого устройства.</p>
+          <button class="auth-switch" id="authToggle" type="button">Нет аккаунта? Создать</button>
+          <button class="auth-switch" id="resetPassword" type="button">Забыли пароль?</button>
+        </div>
+      </div>
+    </section>
     <section id="home" class="view active">
       <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО СНОВ</div>
       <h1>Между сном<br>и реальностью.</h1>
@@ -83,13 +101,15 @@
     <section id="settings" class="view">
       <div class="eyebrow">ТВОИ ДАННЫЕ</div><h1>Хранилище памяти.</h1>
       <div class="form-card">
-        <h3 style="margin-top:0">Локальное хранение</h3>
-        <p class="subtle" style="line-height:1.6">DREAMLOG сохраняет записи в памяти браузера на этом iPhone. Они не отправляются на сервер. Очистка данных Safari или удаление данных сайта может стереть дневник.</p>
+        <h3 style="margin-top:0">Облачный аккаунт</h3>
+        <p class="subtle" id="accountStatus" style="line-height:1.6">Проверяем подключение…</p>
+        <p class="subtle" id="accountEmail" style="line-height:1.6"></p>
+        <div class="actions"><button class="secondary" id="signOutBtn">Выйти из аккаунта</button></div>
         <div class="actions"><button class="primary" id="exportBtn">↓ Экспортировать копию</button><button class="secondary" id="importBtn">↑ Импорт</button></div>
         <input type="file" id="importFile" accept="application/json" hidden>
       </div>
       <div class="form-card" style="margin-top:12px">
-        <h3 style="margin-top:0">О приложении</h3><p class="subtle">DREAMLOG · версия 1.0<br>Личный дневник снов. Без аккаунта и облака.</p>
+        <h3 style="margin-top:0">О приложении</h3><p class="subtle">DREAMLOG · версия 2.0<br>Личный дневник с личным облачным аккаунтом.</p>
       </div>
       <p class="hint">Совет: периодически сохраняй резервную копию в приложение «Файлы».</p>
     </section>
@@ -101,12 +121,52 @@
   <button data-view="settings"><b>⚙</b>Данные</button>
 </nav></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY='dreamlog_entries_v1';
-let dreams=load(), editingId=null, openedId=null;
+const SUPABASE_URL='https://gnudhwthpxviryuockln.supabase.co';
+const SUPABASE_KEY='sb_publishable_2v111R7NC3WWIb7jHy76Hw_KOwfxZHk';
+let dreams=load(), editingId=null, openedId=null, sb=null, currentUser=null, authMode='login', cloudReady=false;
 const $=id=>document.getElementById(id);
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(dreams))}
+function userKey(){return currentUser?KEY+'_'+currentUser.id:KEY}
+function persist(){localStorage.setItem(userKey(),JSON.stringify(dreams))}
+function configured(){return SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('ВСТАВЬТЕ')&&SUPABASE_KEY.length>20&&!SUPABASE_KEY.includes('ВСТАВЬТЕ')}
+function authMessage(message){$('authMessage').textContent=message}
+function setAuthMode(mode){authMode=mode;const signup=mode==='signup';$('authEyebrow').textContent=signup?'НОВЫЙ АККАУНТ':'ЛИЧНОЕ ПРОСТРАНСТВО';$('authTitle').textContent=signup?'Создай свой дневник':'Войди в свой дневник';$('authSubmit').textContent=signup?'Создать аккаунт':'Войти';$('authToggle').textContent=signup?'Уже есть аккаунт? Войти':'Нет аккаунта? Создать';$('resetPassword').style.display=signup?'none':'block';$('authPassword').autocomplete=signup?'new-password':'current-password';authMessage('Твои записи будут доступны после входа с любого устройства.')}
+function showAuth(){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('auth').classList.add('active');document.querySelector('.bottom').style.display='none';window.scrollTo(0,0)}
+function showApp(){document.querySelector('.bottom').style.display='block';show('home');$('accountStatus').textContent='Облако подключено · синхронизация активна';$('accountStatus').style.color='#a8e6c1';$('accountEmail').textContent='Аккаунт: '+(currentUser.email||'');}
+async function initAuth(){
+ if(!configured()){showAuth();authMessage('Сначала подключи проект Supabase: добавь Project URL и Publishable key в index.html.');$('authSubmit').disabled=true;return}
+ if(!window.supabase?.createClient){showAuth();authMessage('Не загрузилась библиотека Supabase. Проверь подключение к интернету.');return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data:{session},error}=await sb.auth.getSession();if(error){showAuth();authMessage('Ошибка авторизации: '+error.message);return}
+ if(session){await enterAccount(session.user);return}
+ showAuth();
+ sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session&&!currentUser)enterAccount(session.user)});
+}
+async function enterAccount(user){
+ currentUser=user;
+ const userCache=localStorage.getItem(KEY+'_'+user.id);
+ dreams=userCache?JSON.parse(userCache):load();
+ try{
+  const {data:remote,error}=await sb.from('dreams').select('*').eq('user_id',user.id).order('dream_date',{ascending:false});
+  if(error)throw error;
+  const merged=new Map((remote||[]).map(r=>[r.id,{id:r.id,title:r.title,body:r.body,mood:r.mood||'',clarity:r.clarity||'Помню хорошо',date:r.dream_date,createdAt:new Date(r.created_at).getTime()||Date.now()}]));
+  for(const d of dreams){if(!merged.has(d.id)){await saveCloudDream(d);merged.set(d.id,d)}}
+  dreams=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+  persist();if(!userCache)localStorage.removeItem(KEY);cloudReady=true;showApp();render();
+ }catch(err){console.error(err);showAuth();authMessage('Не удалось загрузить дневник: '+err.message)}
+}
+async function saveCloudDream(d){
+ if(!sb||!currentUser)return;
+ const row={id:d.id,user_id:currentUser.id,title:d.title,body:d.body,mood:d.mood||null,clarity:d.clarity||null,dream_date:d.date};
+ const {error}=await sb.from('dreams').upsert(row,{onConflict:'id'});if(error)throw error;
+}
+async function deleteCloudDream(id){
+ if(!sb||!currentUser)return;
+ const {error}=await sb.from('dreams').delete().eq('id',id).eq('user_id',currentUser.id);if(error)throw error;
+}
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
@@ -125,17 +185,43 @@ function render(){
  $('journalList').innerHTML=found.length?found.map(card).join(''):'<div class="empty"><div class="symbol">✧</div>'+(q?'Ничего не найдено.':'Здесь появятся твои сны.')+'</div>';
 }
 function startNew(){editingId=null;$('dreamForm').reset();$('dreamDate').value=new Date().toISOString().slice(0,10);$('editorHeading').textContent='Поймай свой сон.';show('editor');setTimeout(()=>$('dreamTitle').focus(),250)}
-function openDream(id){const d=dreams.find(x=>x.id===id);if(!d)return;openedId=id;$('detail').innerHTML=`<div class="eyebrow">${fmt(d.date)}</div><h1 class="detail-title">${escapeHtml(d.title)}</h1><div class="tags">${d.mood?`<span class="tag">${escapeHtml(d.mood)}</span>`:''}<span class="tag">${escapeHtml(d.clarity||'')}</span></div><div class="detail-block"><h3>Сюжет сна</h3><div class="detail">${escapeHtml(d.body)}</div></div><div class="actions"><button class="secondary" id="backDetail">← Назад</button><button class="secondary" id="editDream">Изменить</button><button class="danger" id="deleteDream">Удалить</button></div>`;show('detail');$('backDetail').onclick=()=>show('journal');$('editDream').onclick=()=>editDream(id);$('deleteDream').onclick=()=>{if(confirm('Удалить эту запись без возможности восстановления?')){dreams=dreams.filter(x=>x.id!==id);persist();show('journal');toast('Запись удалена')}}}
+function openDream(id){const d=dreams.find(x=>x.id===id);if(!d)return;openedId=id;$('detail').innerHTML=`<div class="eyebrow">${fmt(d.date)}</div><h1 class="detail-title">${escapeHtml(d.title)}</h1><div class="tags">${d.mood?`<span class="tag">${escapeHtml(d.mood)}</span>`:''}<span class="tag">${escapeHtml(d.clarity||'')}</span></div><div class="detail-block"><h3>Сюжет сна</h3><div class="detail">${escapeHtml(d.body)}</div></div><div class="actions"><button class="secondary" id="backDetail">← Назад</button><button class="secondary" id="editDream">Изменить</button><button class="danger" id="deleteDream">Удалить</button></div>`;show('detail');$('backDetail').onclick=()=>show('journal');$('editDream').onclick=()=>editDream(id);$('deleteDream').onclick=()=>{if(confirm('Удалить эту запись без возможности восстановления?')){dreams=dreams.filter(x=>x.id!==id);persist();deleteCloudDream(id).catch(err=>{console.error(err);toast('Не удалось синхронизировать удаление')});show('journal');toast('Запись удалена')}}}
 function editDream(id){const d=dreams.find(x=>x.id===id);if(!d)return;editingId=id;$('dreamTitle').value=d.title;$('dreamBody').value=d.body;$('dreamMood').value=d.mood||'';$('dreamClarity').value=d.clarity||'Помню хорошо';$('dreamDate').value=d.date;$('editorHeading').textContent='Вернись к этому сну.';show('editor')}
 $('newDream').onclick=startNew;$('allDreams').onclick=()=>show('journal');$('cancelEdit').onclick=()=>show('home');$('search').addEventListener('input',render);
 document.addEventListener('click',e=>{const c=e.target.closest('.dream-card');if(c)openDream(c.dataset.id)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('dream-card')){e.preventDefault();openDream(e.target.dataset.id)}});
-$('dreamForm').addEventListener('submit',e=>{e.preventDefault();const old=dreams.find(x=>x.id===editingId);const d={id:editingId||crypto.randomUUID(),title:$('dreamTitle').value.trim(),body:$('dreamBody').value.trim(),mood:$('dreamMood').value,clarity:$('dreamClarity').value,date:$('dreamDate').value,createdAt:old?.createdAt||Date.now()};if(!d.title||!d.body)return;if(old)dreams=dreams.map(x=>x.id===editingId?d:x);else dreams.push(d);persist();show('home');toast(old?'Изменения сохранены':'Сон сохранён')});
+$('dreamForm').addEventListener('submit',e=>{e.preventDefault();const old=dreams.find(x=>x.id===editingId);const d={id:editingId||crypto.randomUUID(),title:$('dreamTitle').value.trim(),body:$('dreamBody').value.trim(),mood:$('dreamMood').value,clarity:$('dreamClarity').value,date:$('dreamDate').value,createdAt:old?.createdAt||Date.now()};if(!d.title||!d.body)return;if(old)dreams=dreams.map(x=>x.id===editingId?d:x);else dreams.push(d);persist();saveCloudDream(d).then(()=>toast('Сон синхронизирован')).catch(err=>{console.error(err);toast('Сохранено локально; ошибка облака')});show('home');toast(old?'Изменения сохранены':'Сон сохранён')});
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'DREAMLOG',version:1,exportedAt:new Date().toISOString(),dreams},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dreamlog-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена')};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.dreams))throw Error();if(confirm(`Импортировать ${data.dreams.length} записей? Существующие записи будут объединены.`)){const map=new Map(dreams.map(d=>[d.id,d]));data.dreams.forEach(d=>{if(d.id&&d.title&&d.body)map.set(d.id,d)});dreams=[...map.values()];persist();render();toast('Импорт завершён')}}catch{alert('Не удалось прочитать файл DREAMLOG.')}e.target.value=''};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.dreams))throw Error();if(confirm(`Импортировать ${data.dreams.length} записей? Существующие записи будут объединены.`)){const map=new Map(dreams.map(d=>[d.id,d]));data.dreams.forEach(d=>{if(d.id&&d.title&&d.body)map.set(d.id,d)});dreams=[...map.values()];persist();Promise.all(dreams.map(saveCloudDream)).catch(err=>{console.error(err);toast('Часть записей не удалось синхронизировать')});render();toast('Импорт завершён')}}catch{alert('Не удалось прочитать файл DREAMLOG.')}e.target.value=''};
+setAuthMode('login');
+$('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!sb){authMessage('Supabase ещё не настроен.');return}
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ $('authSubmit').disabled=true;authMessage('Подожди, выполняем запрос…');
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(data.session){await enterAccount(data.user)}
+   else{authMessage('Письмо для подтверждения отправлено на '+email+'. Подтверди адрес и затем войди.');setAuthMode('login')}
+  }else{
+   const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;await enterAccount(data.user);
+  }
+ }catch(err){authMessage(err.message||'Не удалось выполнить вход.')}
+ finally{$('authSubmit').disabled=false}
+});
+$('resetPassword').onclick=async()=>{
+ if(!sb){authMessage('Supabase ещё не настроен.');return}
+ const email=$('authEmail').value.trim();if(!email){authMessage('Сначала введи электронную почту.');return}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ authMessage(error?error.message:'Если аккаунт с таким адресом существует, письмо для сброса пароля отправлено.');
+};
+$('signOutBtn').onclick=async()=>{if(confirm('Выйти из DREAMLOG?')){await sb.auth.signOut();currentUser=null;cloudReady=false;dreams=[];showAuth();setAuthMode('login');authMessage('Ты вышел из аккаунта. Для продолжения войди снова.')}};
 render();
+initAuth();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
