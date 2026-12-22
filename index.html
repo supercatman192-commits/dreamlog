@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090914">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DREAMLOG">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>DREAMLOG — дневник снов</title>
+  <style>
+    :root{--bg:#090914;--panel:#131326;--panel2:#1b1933;--line:#30294a;--text:#f4efff;--muted:#a59abf;--violet:#b99aff;--pink:#e0a6d8;--danger:#ff8d9d}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 75% 0%,#282044 0%,#111023 34%,var(--bg) 72%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit} button{cursor:pointer}
+    .app{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 28px}
+    .brand{font-size:20px;letter-spacing:5px;font-weight:750}.brand span{color:var(--violet)}
+    .moon{width:42px;height:42px;border:1px solid #5b4b7c;border-radius:50%;display:grid;place-items:center;background:#211b39;font-size:21px;box-shadow:0 0 25px #a887ff30}
+    .eyebrow{font-size:10px;letter-spacing:2.4px;color:var(--muted);text-transform:uppercase}
+    h1{font-size:clamp(29px,7vw,42px);line-height:1.08;margin:9px 0 10px;font-weight:650;letter-spacing:-1.3px}
+    .intro{color:#bcb2d0;line-height:1.5;font-size:14px;max-width:440px;margin:0 0 23px}
+    .primary{border:0;border-radius:17px;padding:16px 18px;background:linear-gradient(110deg,#c7a6ff,#e1b4e1);color:#21152e;font-weight:750;box-shadow:0 10px 32px #b99aff30;width:100%;display:flex;align-items:center;justify-content:center;gap:9px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 2px 13px}.section-head h2{font-size:16px;margin:0;font-weight:650}.subtle{font-size:12px;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:22px}
+    .stat,.dream-card,.empty,.form-card{background:linear-gradient(145deg,#19172d,#111120);border:1px solid var(--line);border-radius:18px}
+    .stat{padding:14px 12px}.stat strong{font-size:23px;display:block;font-weight:650}.stat span{font-size:11px;color:var(--muted)}
+    .dream-list{display:grid;gap:10px}.dream-card{padding:16px;position:relative;overflow:hidden}.dream-card:before{content:"";position:absolute;width:100px;height:100px;border-radius:50%;background:#a98bff0b;right:-40px;top:-50px}
+    .dream-meta{font-size:11px;color:var(--muted);margin-bottom:8px}.dream-title{font-size:17px;font-weight:650;margin-bottom:7px}.dream-preview{font-size:13px;color:#c1b8d1;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.tag{font-size:10px;padding:5px 8px;border-radius:99px;background:#302744;color:#d9c8ff}
+    .bottom{position:fixed;bottom:0;left:0;right:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:#0b0a17eF;backdrop-filter:blur(18px);border-top:1px solid #2a2440;z-index:5}
+    .nav{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.nav button{background:transparent;border:0;color:#9186aa;padding:8px 3px;font-size:11px}.nav button b{display:block;font-size:19px;margin-bottom:3px;font-weight:500}.nav button.active{color:var(--violet)}
+    .view{display:none}.view.active{display:block}
+    .form-card{padding:18px}.field{margin-bottom:15px}.field label{display:block;color:#c9bfd9;font-size:12px;margin:0 0 8px}.field input,.field textarea,.field select,.search{width:100%;border:1px solid #3a3154;border-radius:12px;background:#0e0d1b;color:var(--text);padding:13px;outline:none}.field textarea{min-height:170px;resize:vertical;line-height:1.5}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--violet)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;margin-top:18px}.secondary,.danger{border:1px solid #514366;border-radius:13px;background:#211b34;color:#e8ddfa;padding:13px 15px}.danger{color:var(--danger);border-color:#653b50;background:#281724}.actions button{flex:1}
+    .empty{text-align:center;padding:30px 20px;color:var(--muted);line-height:1.5}.empty .symbol{font-size:34px;margin-bottom:10px}
+    .detail{white-space:pre-wrap;line-height:1.7;color:#d8d0e5;font-size:14px}.detail-title{font-size:25px;margin:8px 0 18px}.detail-block{background:#17152a;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}.detail-block h3{font-size:11px;letter-spacing:1.4px;color:var(--muted);margin:0 0 10px;text-transform:uppercase}
+    .search{margin-bottom:12px}.hint{font-size:11px;color:#887e9f;text-align:center;margin-top:17px;line-height:1.5}
+    .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#eee3ff;color:#24172f;padding:11px 16px;border-radius:99px;font-size:12px;font-weight:650;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1}
+    .top-actions{display:flex;gap:8px}.icon-btn{border:1px solid var(--line);background:#17152a;color:var(--text);border-radius:11px;padding:9px 11px}
+    @media(min-width:600px){.app{padding-left:28px;padding-right:28px}.primary{max-width:300px}.dream-card{padding:19px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">DREAM<span>LOG</span></div><div class="moon">☾</div></header>
+  <main>
+    <section id="home" class="view active">
+      <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО СНОВ</div>
+      <h1>Между сном<br>и реальностью.</h1>
+      <p class="intro">Сохрани то, что осталось после пробуждения. Даже несколько слов могут вернуть целую историю.</p>
+      <button class="primary" id="newDream"><span style="font-size:20px">＋</span> Записать новый сон</button>
+      <div class="stats">
+        <div class="stat"><strong id="totalStat">0</strong><span>Всего снов</span></div>
+        <div class="stat"><strong id="monthStat">0</strong><span>За 30 дней</span></div>
+        <div class="stat"><strong id="moodStat">—</strong><span>Частое чувство</span></div>
+      </div>
+      <div class="section-head"><h2>Недавние сны</h2><button class="icon-btn" id="allDreams">Все →</button></div>
+      <div id="recentList" class="dream-list"></div>
+      <p class="hint">Твои записи остаются на этом устройстве. Экспортируй резервную копию в настройках, чтобы не потерять дневник.</p>
+    </section>
+    <section id="journal" class="view">
+      <div class="eyebrow">ТВОЯ ИСТОРИЯ</div><h1>Дневник снов</h1>
+      <input class="search" id="search" placeholder="⌕  Найти сон по названию или тексту">
+      <div id="journalList" class="dream-list"></div>
+    </section>
+    <section id="editor" class="view">
+      <div class="eyebrow">НОВАЯ ЗАПИСЬ</div><h1 id="editorHeading">Поймай свой сон.</h1>
+      <div class="form-card">
+        <form id="dreamForm">
+          <div class="field"><label for="dreamTitle">Название сна</label><input id="dreamTitle" maxlength="90" placeholder="Например, незнакомый город..." required></div>
+          <div class="field"><label for="dreamBody">Что тебе приснилось?</label><textarea id="dreamBody" placeholder="Запиши всё, что помнишь. Необязательно красиво или по порядку..." required></textarea></div>
+          <div class="row">
+            <div class="field"><label for="dreamMood">Ощущение</label><select id="dreamMood"><option value="">Не выбрано</option><option>Спокойствие</option><option>Радость</option><option>Страх</option><option>Тревога</option><option>Грусть</option><option>Свобода</option><option>Удивление</option><option>Замешательство</option></select></div>
+            <div class="field"><label for="dreamClarity">Память о сне</label><select id="dreamClarity"><option>Помню обрывками</option><option selected>Помню хорошо</option><option>Очень яркий</option></select></div>
+          </div>
+          <div class="field"><label for="dreamDate">Дата сна</label><input type="date" id="dreamDate" required></div>
+          <div class="actions"><button type="button" class="secondary" id="cancelEdit">Отмена</button><button class="primary" type="submit">Сохранить сон</button></div>
+        </form>
+      </div>
+      <p class="hint">Можно писать коротко. Главное — сохранить то, что помнишь сейчас.</p>
+    </section>
+    <section id="detail" class="view"></section>
+    <section id="settings" class="view">
+      <div class="eyebrow">ТВОИ ДАННЫЕ</div><h1>Хранилище памяти.</h1>
+      <div class="form-card">
+        <h3 style="margin-top:0">Локальное хранение</h3>
+        <p class="subtle" style="line-height:1.6">DREAMLOG сохраняет записи в памяти браузера на этом iPhone. Они не отправляются на сервер. Очистка данных Safari или удаление данных сайта может стереть дневник.</p>
+        <div class="actions"><button class="primary" id="exportBtn">↓ Экспортировать копию</button><button class="secondary" id="importBtn">↑ Импорт</button></div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+      <div class="form-card" style="margin-top:12px">
+        <h3 style="margin-top:0">О приложении</h3><p class="subtle">DREAMLOG · версия 1.0<br>Личный дневник снов. Без аккаунта и облака.</p>
+      </div>
+      <p class="hint">Совет: периодически сохраняй резервную копию в приложение «Файлы».</p>
+    </section>
+  </main>
+</div>
+<div class="bottom"><nav class="nav">
+  <button class="active" data-view="home"><b>⌂</b>Главная</button>
+  <button data-view="journal"><b>☷</b>Дневник</button>
+  <button data-view="settings"><b>⚙</b>Данные</button>
+</nav></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='dreamlog_entries_v1';
+let dreams=load(), editingId=null, openedId=null;
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(dreams))}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function show(view){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(view).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo(0,0);if(view==='home'||view==='journal')render()}
+function card(d){return `<article class="dream-card" data-id="${d.id}" role="button" tabindex="0"><div class="dream-meta">${fmt(d.date)}${d.mood?' · '+escapeHtml(d.mood):''}</div><div class="dream-title">${escapeHtml(d.title)}</div><div class="dream-preview">${escapeHtml(d.body)}</div><div class="tags"><span class="tag">${escapeHtml(d.clarity||'Сон')}</span></div></article>`}
+function render(){
+ $('totalStat').textContent=dreams.length;
+ const since=new Date();since.setDate(since.getDate()-30);
+ $('monthStat').textContent=dreams.filter(d=>new Date(d.date+'T12:00:00')>=since).length;
+ const moods={};dreams.forEach(d=>{if(d.mood)moods[d.mood]=(moods[d.mood]||0)+1});
+ const common=Object.entries(moods).sort((a,b)=>b[1]-a[1])[0];$('moodStat').textContent=common?common[0]:'—';
+ const sorted=[...dreams].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+ $('recentList').innerHTML=sorted.length?sorted.slice(0,3).map(card).join(''):'<div class="empty"><div class="symbol">☾</div>Пока здесь тихо.<br>Запиши свой первый сон — пусть он не исчезнет с пробуждением.</div>';
+ const q=($('search').value||'').toLowerCase();
+ const found=sorted.filter(d=>(d.title+' '+d.body+' '+d.mood).toLowerCase().includes(q));
+ $('journalList').innerHTML=found.length?found.map(card).join(''):'<div class="empty"><div class="symbol">✧</div>'+(q?'Ничего не найдено.':'Здесь появятся твои сны.')+'</div>';
+}
+function startNew(){editingId=null;$('dreamForm').reset();$('dreamDate').value=new Date().toISOString().slice(0,10);$('editorHeading').textContent='Поймай свой сон.';show('editor');setTimeout(()=>$('dreamTitle').focus(),250)}
+function openDream(id){const d=dreams.find(x=>x.id===id);if(!d)return;openedId=id;$('detail').innerHTML=`<div class="eyebrow">${fmt(d.date)}</div><h1 class="detail-title">${escapeHtml(d.title)}</h1><div class="tags">${d.mood?`<span class="tag">${escapeHtml(d.mood)}</span>`:''}<span class="tag">${escapeHtml(d.clarity||'')}</span></div><div class="detail-block"><h3>Сюжет сна</h3><div class="detail">${escapeHtml(d.body)}</div></div><div class="actions"><button class="secondary" id="backDetail">← Назад</button><button class="secondary" id="editDream">Изменить</button><button class="danger" id="deleteDream">Удалить</button></div>`;show('detail');$('backDetail').onclick=()=>show('journal');$('editDream').onclick=()=>editDream(id);$('deleteDream').onclick=()=>{if(confirm('Удалить эту запись без возможности восстановления?')){dreams=dreams.filter(x=>x.id!==id);persist();show('journal');toast('Запись удалена')}}}
+function editDream(id){const d=dreams.find(x=>x.id===id);if(!d)return;editingId=id;$('dreamTitle').value=d.title;$('dreamBody').value=d.body;$('dreamMood').value=d.mood||'';$('dreamClarity').value=d.clarity||'Помню хорошо';$('dreamDate').value=d.date;$('editorHeading').textContent='Вернись к этому сну.';show('editor')}
+$('newDream').onclick=startNew;$('allDreams').onclick=()=>show('journal');$('cancelEdit').onclick=()=>show('home');$('search').addEventListener('input',render);
+document.addEventListener('click',e=>{const c=e.target.closest('.dream-card');if(c)openDream(c.dataset.id)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('dream-card')){e.preventDefault();openDream(e.target.dataset.id)}});
+$('dreamForm').addEventListener('submit',e=>{e.preventDefault();const old=dreams.find(x=>x.id===editingId);const d={id:editingId||crypto.randomUUID(),title:$('dreamTitle').value.trim(),body:$('dreamBody').value.trim(),mood:$('dreamMood').value,clarity:$('dreamClarity').value,date:$('dreamDate').value,createdAt:old?.createdAt||Date.now()};if(!d.title||!d.body)return;if(old)dreams=dreams.map(x=>x.id===editingId?d:x);else dreams.push(d);persist();show('home');toast(old?'Изменения сохранены':'Сон сохранён')});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'DREAMLOG',version:1,exportedAt:new Date().toISOString(),dreams},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dreamlog-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена')};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.dreams))throw Error();if(confirm(`Импортировать ${data.dreams.length} записей? Существующие записи будут объединены.`)){const map=new Map(dreams.map(d=>[d.id,d]));data.dreams.forEach(d=>{if(d.id&&d.title&&d.body)map.set(d.id,d)});dreams=[...map.values()];persist();render();toast('Импорт завершён')}}catch{alert('Не удалось прочитать файл DREAMLOG.')}e.target.value=''};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
